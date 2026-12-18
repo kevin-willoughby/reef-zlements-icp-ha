@@ -272,6 +272,8 @@ export class ReefZlementsIcpCard extends LitElement {
         ? html`<div class="tabs">${tanks.map((t) => html`<button class=${t === tank ? "on" : ""}
             @click=${() => (this._tank = t)}>${t}</button>`)}</div>`
         : nothing}
+      <div class="row colhead"><span></span><span>Element</span><span class="targetcol">Target</span><span class="barhead">Health</span>
+        <span class="valhead">Result</span><span class="prevcol">Previous</span><span class="deltacell">Change</span></div>
       <div class="cols">${ordered.map((g) => {
         const rows = groups.get(g)!.sort((a, b) => a.name.localeCompare(b.name));
         const collapsed = this._collapsed.has(g) && !this._onlyOut;
@@ -318,8 +320,11 @@ export class ReefZlementsIcpCard extends LitElement {
         <span class="dot ${s}"></span>
         <span class="name">${e.name}<span class="sym">${e.symbol}</span>
           <span class="target">${e.setPoint ? "Target " + e.setPoint : ""}</span></span>
+        <span class="targetcol">${e.setPoint}</span>
         ${this._bar(e)}
         <span class="val">${e.lod ? "< LOD" : fmt(e.value)}<span class="unit"> ${e.lod ? "" : e.unit}</span></span>
+        <span class="prevcol" title=${e.prevDate ? "Previous test " + fmtDate(e.prevDate) : ""}>${e.prevValue === null ? "" :
+          e.lod && e.prevValue === 0 ? "< LOD" : fmt(e.prevValue) + " " + e.unit}</span>
         <span class="deltacell">${this._delta(e)}</span>
       </div>`;
   }
@@ -448,8 +453,7 @@ export class ReefZlementsIcpCard extends LitElement {
 
   static styles = css`
     :host { display: block; }
-    ha-card { padding: 12px 16px 16px; --ok: var(--success-color, #43a047); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --low: #5c9ce6; }
-    .cols { column-width: 440px; column-gap: 36px; }
+    ha-card { display: block; container-type: inline-size; padding: 12px 16px 16px; --ok: var(--success-color, #43a047); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --low: #5c9ce6; }
     .group { break-after: avoid; break-inside: avoid; }
     .row { break-inside: avoid; }
     .detail { max-width: 980px; }
@@ -515,6 +519,21 @@ export class ReefZlementsIcpCard extends LitElement {
     .trow { display: grid; grid-template-columns: 12px 1fr auto 70px; gap: 10px; align-items: center; padding: 5px 2px; border-bottom: 1px solid color-mix(in srgb, var(--divider-color) 50%, transparent); }
     .tval { font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
     .more { margin-top: 8px; }
+    .targetcol, .prevcol, .colhead { display: none; }
+    .colhead { color: var(--secondary-text-color); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; cursor: default; border-bottom: 1px solid var(--divider-color); }
+    .colhead:hover { background: none; }
+    .colhead .targetcol, .colhead .prevcol { font-size: .75rem; }
+    .valhead { text-align: right; }
+    .targetcol { color: var(--secondary-text-color); font-size: .85rem; }
+    .prevcol { text-align: right; color: var(--secondary-text-color); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    @container (min-width: 820px) {
+      .row { grid-template-columns: 12px minmax(220px, 1.5fr) minmax(130px, .9fr) minmax(200px, 2fr) 130px 130px 80px; gap: 16px; }
+      .targetcol, .prevcol { display: block; }
+      .colhead { display: grid; padding: 10px 2px 6px; }
+      .target { display: none; }
+      .row .bar { display: block; }
+      .name { white-space: nowrap; }
+    }
     @media (max-width: 480px) { .row { grid-template-columns: 12px 1fr auto 52px; } .row .bar { display: none; } }
   `;
 }
