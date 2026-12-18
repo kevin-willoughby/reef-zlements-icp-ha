@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Reef Zlements ICP",
+        "description": "Sign in with your icp.reef-zlements.com account.",
+        "data": {"username": "Email", "password": "Password"}
+      },
+      "reauth_confirm": {
+        "title": "Re-enter your password",
+        "data": {"password": "Password"}
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid email or password",
+      "cannot_connect": "Could not reach icp.reef-zlements.com"
+    },
+    "abort": {
+      "already_configured": "This account is already configured",
+      "reauth_successful": "Re-authentication successful"
+    }
+  }
+}
