@@ -1,10 +1,16 @@
 {
   "domain": "reef_zlements_icp",
   "name": "Reef Zlements ICP",
-  "version": "0.1.1",
-  "codeowners": ["@kevin-willoughby"],
+  "version": "0.2.0",
+  "codeowners": [
+    "@kevin-willoughby"
+  ],
   "config_flow": true,
-  "dependencies": ["recorder"],
+  "dependencies": [
+    "recorder",
+    "http",
+    "frontend"
+  ],
   "documentation": "https://github.com/kevin-willoughby/reef-zlements-icp-ha",
   "integration_type": "service",
   "iot_class": "cloud_polling",

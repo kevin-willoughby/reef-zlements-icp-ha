@@ -16,6 +16,23 @@ statistics** so you can chart trends back to your first test.
 - Pollutant sensors are disabled by default (enable them in the entity list if wanted)
 - Polls every 6 hours; each finished test is fetched once and cached
 
+## Dashboard card (included)
+The integration ships its own card and loads it automatically, so there is nothing extra to install:
+
+```yaml
+type: custom:reef-zlements-icp-card
+# tank: Kev Reef   # only needed if you have several tanks
+# title: ICP
+```
+
+- Latest results grouped as on the Reef Zlements site (Base, Macro, Trace, Nutrients, Pollutants)
+- The site's own green / amber / red health bar for every element, with the target range underneath
+- Change since the previous test; an "N outside" chip filters to elements outside their range
+- Click an element for its previous test, a line graph of every past result (set-point range shaded,
+  6 months / 1 year / all) and a table of past tests
+
+After installing or updating, hard-refresh the browser once so the card loads.
+
 ## Install (HACS)
 1. HACS > three-dot menu > **Custom repositories**
 2. Add `https://github.com/kevin-willoughby/reef-zlements-icp-ha`, category **Integration**
@@ -29,3 +46,4 @@ The first run loads your newest test straight away and backfills older tests in 
 ## Notes
 - Your password is stored in Home Assistant's config entry storage, like other cloud integrations.
 - Requires Home Assistant 2024.12 or newer.
+- Card source is in `card/` (`npm install && npm run build` rebuilds the bundle into the integration).
