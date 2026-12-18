@@ -1,0 +1,7 @@
+poc/out/
+__pycache__/
+*.pyc
+venv/
+.venv/
+cookies.json
+.DS_Store
