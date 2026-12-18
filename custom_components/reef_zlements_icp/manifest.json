@@ -1,7 +1,7 @@
 {
   "domain": "reef_zlements_icp",
   "name": "Reef Zlements ICP",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "codeowners": [
     "@kevin-willoughby"
   ],

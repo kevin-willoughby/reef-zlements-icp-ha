@@ -288,7 +288,7 @@ export class ReefZlementsIcpCard extends LitElement {
         ? html`<div class="tabs">${tanks.map((t) => html`<button class=${t === tank ? "on" : ""}
             @click=${() => (this._tank = t)}>${t}</button>`)}</div>`
         : nothing}
-      <div class="row colhead"><span></span><span>Element</span><span class="targetcol">Target</span><span class="barhead">Health</span>
+      <div class="row colhead"><span></span><span class="namehead">Element</span><span class="targetcol">Target</span><span class="barhead">Health</span>
         <span class="valhead">Result</span><span class="prevcol">Previous</span><span class="deltacell">Change</span></div>
       <div class="cols">${ordered.map((g) => {
         const rows = groups.get(g)!.sort((a, b) => a.name.localeCompare(b.name));
@@ -562,7 +562,14 @@ export class ReefZlementsIcpCard extends LitElement {
       .trow { grid-template-columns: 12px 1fr 170px 170px 100px; gap: 16px; }
       .tprev { display: block; }
       .thead { display: grid !important; }
-      .row { grid-template-columns: 12px minmax(220px, 1.5fr) minmax(130px, .9fr) minmax(200px, 2fr) 130px 130px 80px; gap: 16px; }
+      /* wide order: Element | Result | Previous | Change | Target | Health (DOM order is kept for the narrow layout) */
+      .row { grid-template-columns: 12px minmax(220px, 1.1fr) 150px 150px 90px minmax(130px, .8fr) minmax(200px, 1.6fr); gap: 16px; }
+      .name, .namehead { order: 1; }
+      .val, .valhead { order: 2; }
+      .prevcol { order: 3; }
+      .deltacell { order: 4; text-align: right; }
+      .targetcol { order: 5; padding-left: 24px; }
+      .row .bar, .row .hbar, .barhead { order: 6; }
       .targetcol, .prevcol { display: block; }
       .colhead { display: grid; padding: 10px 2px 6px; }
       .target { display: none; }
