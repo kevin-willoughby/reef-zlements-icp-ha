@@ -127,7 +127,23 @@ export class ReefZlementsIcpCard extends LitElement {
   @state() private _seriesError = "";
   @state() private _hover: number | null = null;
   @state() private _showAll = false;
+  @state() private _hostW = 800;
   private _seriesFor?: string;
+  private _ro?: ResizeObserver;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    this._ro = new ResizeObserver((entries) => {
+      const w = Math.round(entries[0].contentRect.width);
+      if (w && Math.abs(w - this._hostW) > 8) this._hostW = w;
+    });
+    this._ro.observe(this);
+  }
+
+  disconnectedCallback(): void {
+    this._ro?.disconnect();
+    super.disconnectedCallback();
+  }
 
   setConfig(config: CardConfig): void {
     this._config = config;
@@ -349,37 +365,45 @@ export class ReefZlementsIcpCard extends LitElement {
           <div class="sub">${e.group} · tested ${fmtDate(e.testDate)}</div>
         </div>
       </div>
-      <div class="big">
-        <span class="dot ${s} lg"></span>
-        <span class="bigval">${e.lod ? "< LOD" : fmt(e.value)}</span><span class="bigunit">${e.lod ? "" : e.unit}</span>
+      <div class="dgrid">
+        <div class="dleft">
+          <div class="big">
+            <span class="dot ${s} lg"></span>
+            <span class="bigval">${e.lod ? "< LOD" : fmt(e.value)}</span><span class="bigunit">${e.lod ? "" : e.unit}</span>
+          </div>
+          <div class="detailbar">${this._bar(e)}<div class="barlabels"><span>low</span><span>${e.setPoint ? "target " + e.setPoint : ""}</span><span>high</span></div></div>
+          <div class="facts">
+            <div><span class="k">Set point</span><span>${e.setPoint || "-"}</span></div>
+            ${e.desired !== null ? html`<div><span class="k">Desired</span><span>${fmt(e.desired)} ${e.unit}</span></div>` : nothing}
+            <div><span class="k">Previous test</span><span>${e.prevValue === null ? "-" :
+              html`${fmt(e.prevValue)} ${e.unit} <span class="sub">(${e.prevDate ? fmtDate(e.prevDate) : ""})</span>`}</span></div>
+            ${prevDelta !== null ? html`<div><span class="k">Change</span><span>${prevDelta > 0 ? "▲" : prevDelta < 0 ? "▼" : "="}
+              ${fmt(Math.abs(prevDelta), 3)} ${e.unit}</span></div>` : nothing}
+          </div>
+        </div>
+        <div class="dright">
+          <div class="rangebtns">
+            ${(["6m", "1y", "all"] as const).map((r) => html`<button class=${this._range === r ? "on" : ""}
+              @click=${() => { this._range = r; this._hover = null; }}>${r === "6m" ? "6 months" : r === "1y" ? "1 year" : "All"}</button>`)}
+          </div>
+          ${this._seriesError
+            ? html`<div class="empty">Couldn't load history: ${this._seriesError}</div>`
+            : this._series === null
+              ? html`<div class="empty">Loading history…</div>`
+              : pts.length < 2
+                ? html`<div class="empty">Not enough history yet (${pts.length} test${pts.length === 1 ? "" : "s"}).
+                    The integration is still backfilling, or statistics aren't imported.</div>`
+                : this._chart(e, pts)}
+        </div>
       </div>
-      <div class="detailbar">${this._bar(e)}<div class="barlabels"><span>low</span><span>${e.setPoint ? "target " + e.setPoint : ""}</span><span>high</span></div></div>
-      <div class="facts">
-        <div><span class="k">Set point</span><span>${e.setPoint || "-"}</span></div>
-        ${e.desired !== null ? html`<div><span class="k">Desired</span><span>${fmt(e.desired)} ${e.unit}</span></div>` : nothing}
-        <div><span class="k">Previous test</span><span>${e.prevValue === null ? "-" :
-          html`${fmt(e.prevValue)} ${e.unit} <span class="sub">(${e.prevDate ? fmtDate(e.prevDate) : ""})</span>`}</span></div>
-        ${prevDelta !== null ? html`<div><span class="k">Change</span><span>${prevDelta > 0 ? "▲" : prevDelta < 0 ? "▼" : "="}
-          ${fmt(Math.abs(prevDelta), 3)} ${e.unit}</span></div>` : nothing}
-      </div>
-      <div class="rangebtns">
-        ${(["6m", "1y", "all"] as const).map((r) => html`<button class=${this._range === r ? "on" : ""}
-          @click=${() => { this._range = r; this._hover = null; }}>${r === "6m" ? "6 months" : r === "1y" ? "1 year" : "All"}</button>`)}
-      </div>
-      ${this._seriesError
-        ? html`<div class="empty">Couldn't load history: ${this._seriesError}</div>`
-        : this._series === null
-          ? html`<div class="empty">Loading history…</div>`
-          : pts.length < 2
-            ? html`<div class="empty">Not enough history yet (${pts.length} test${pts.length === 1 ? "" : "s"}).
-                The integration is still backfilling, or statistics aren't imported.</div>`
-            : html`${this._chart(e, pts)}${this._table(e, pts)}`}
+      ${pts.length >= 2 ? this._table(e, pts) : nothing}
       </div>
     `;
   }
 
   private _chart(e: Elem, pts: Point[]): TemplateResult {
-    const W = 640, H = 270, L = 52, R = 14, T = 12, B = 30;
+    const wide = this._hostW >= 820;
+    const W = Math.max(320, wide ? this._hostW - 380 - 32 - 40 : this._hostW - 40), H = wide ? 360 : 270, L = 52, R = 14, T = 12, B = 30;
     const vs = pts.map((p) => p.v);
     let lo = Math.min(...vs), hi = Math.max(...vs);
     const dataSpan = hi - lo || Math.abs(hi) || 1;
@@ -404,7 +428,7 @@ export class ReefZlementsIcpCard extends LitElement {
     return html`
       <div class="hover"><span class="dot ${hs}"></span><b>${fmt(hv.v)} ${e.unit}</b>
         <span class="sub"> · ${fmtDate(hv.t)}</span></div>
-      <svg viewBox="0 0 ${W} ${H}" class="chart" @pointermove=${(ev: PointerEvent) => this._onMove(ev, pts, x)}
+      <svg viewBox="0 0 ${W} ${H}" class="chart" @pointermove=${(ev: PointerEvent) => this._onMove(ev, pts, x, W)}
         @pointerleave=${() => (this._hover = null)}>
         ${e.min !== null && e.max !== null
           ? svg`<rect x=${L} y=${clampY(e.max)} width=${W - L - R} height=${Math.max(0, clampY(e.min) - clampY(e.max))} class="bandrect"/>`
@@ -423,10 +447,10 @@ export class ReefZlementsIcpCard extends LitElement {
       <div class="legend"><span class="swatch band"></span>Set point range${e.desired !== null ? html` <span class="swatch des"></span>Desired` : nothing}</div>`;
   }
 
-  private _onMove(ev: PointerEvent, pts: Point[], x: (t: number) => number): void {
+  private _onMove(ev: PointerEvent, pts: Point[], x: (t: number) => number, W: number): void {
     const svgEl = ev.currentTarget as SVGSVGElement;
     const rect = svgEl.getBoundingClientRect();
-    const px = ((ev.clientX - rect.left) / rect.width) * 640;
+    const px = ((ev.clientX - rect.left) / rect.width) * W;
     let best = 0, bd = Infinity;
     pts.forEach((p, i) => { const d = Math.abs(x(p.t) - px); if (d < bd) { bd = d; best = i; } });
     this._hover = best;
@@ -434,9 +458,10 @@ export class ReefZlementsIcpCard extends LitElement {
 
   private _table(e: Elem, pts: Point[]): TemplateResult {
     const rows = [...pts].reverse();
-    const shown = this._showAll ? rows : rows.slice(0, 8);
+    const shown = this._showAll ? rows : rows.slice(0, 10);
     return html`
       <div class="tbl">
+        <div class="trow thead"><span></span><span>Test date</span><span class="tval">Result</span><span class="tprev">Previous</span><span class="delta">Change</span></div>
         ${shown.map((p) => {
           const idx = pts.indexOf(p);
           const prev = idx > 0 ? pts[idx - 1].v : null;
@@ -444,9 +469,10 @@ export class ReefZlementsIcpCard extends LitElement {
           return html`<div class="trow"><span class="dot ${statusOf(p.v, e.min, e.max)}"></span>
             <span class="tdate">${fmtDate(p.t)}</span>
             <span class="tval">${fmt(p.v)} ${e.unit}</span>
+            <span class="tprev">${prev === null ? "" : fmt(prev) + " " + e.unit}</span>
             <span class="delta">${d === null ? "" : Math.abs(d) < 1e-9 ? "=" : (d > 0 ? "▲ " : "▼ ") + fmt(Math.abs(d), 3)}</span></div>`;
         })}
-        ${rows.length > 8 ? html`<button class="more" @click=${() => (this._showAll = !this._showAll)}>
+        ${rows.length > 10 ? html`<button class="more" @click=${() => (this._showAll = !this._showAll)}>
           ${this._showAll ? "Show fewer" : `Show all ${rows.length} tests`}</button>` : nothing}
       </div>`;
   }
@@ -457,6 +483,8 @@ export class ReefZlementsIcpCard extends LitElement {
     .group { break-after: avoid; break-inside: avoid; }
     .row { break-inside: avoid; }
     .detail { max-width: 980px; }
+    .tprev { display: none; text-align: right; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
+    .thead { color: var(--secondary-text-color); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; display: none !important; }
     .empty { padding: 24px 8px; color: var(--secondary-text-color); text-align: center; }
     .head, .dhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
     .dhead { justify-content: flex-start; }
@@ -527,6 +555,13 @@ export class ReefZlementsIcpCard extends LitElement {
     .targetcol { color: var(--secondary-text-color); font-size: .85rem; }
     .prevcol { text-align: right; color: var(--secondary-text-color); font-size: .9rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
     @container (min-width: 820px) {
+      .detail { max-width: none; }
+      .dgrid { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 32px; align-items: start; }
+      .dleft .facts { grid-template-columns: 1fr 1fr; }
+      .dright .rangebtns { margin-top: 0; }
+      .trow { grid-template-columns: 12px 1fr 170px 170px 100px; gap: 16px; }
+      .tprev { display: block; }
+      .thead { display: grid !important; }
       .row { grid-template-columns: 12px minmax(220px, 1.5fr) minmax(130px, .9fr) minmax(200px, 2fr) 130px 130px 80px; gap: 16px; }
       .targetcol, .prevcol { display: block; }
       .colhead { display: grid; padding: 10px 2px 6px; }
