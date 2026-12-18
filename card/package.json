@@ -1,6 +1,6 @@
 {
   "name": "reef-zlements-icp-card",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Lovelace dashboard card for the reef_zlements_icp integration: latest ICP results, click an element for its previous test and a trend line.",
   "type": "module",
   "scripts": {

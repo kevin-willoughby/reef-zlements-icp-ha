@@ -107,15 +107,15 @@ var jt=Object.defineProperty;var Bt=Object.getOwnPropertyDescriptor;var b=(n,e,t
     .group .count { color: var(--secondary-text-color); font-weight: 400; font-size: .8rem; margin-left: 8px; }
     .row { display: grid; grid-template-columns: 12px minmax(130px, 1.7fr) minmax(70px, 1fr) minmax(70px, auto) 58px; align-items: center; gap: 10px; padding: 8px 2px; cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--divider-color) 50%, transparent); }
     .row:hover { background: color-mix(in srgb, var(--primary-color) 7%, transparent); }
-    .name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
-    .target { display: block; color: var(--secondary-text-color); font-size: .7rem; margin-top: 1px; }
+    .name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; font-weight: 600; }
+    .target { display: block; color: var(--secondary-text-color); font-size: .7rem; margin-top: 1px; font-weight: 400; }
     .hbar { position: relative; height: 8px; border-radius: 4px; }
     .pin { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--primary-text-color); box-shadow: 0 0 0 1.5px var(--card-background-color, #fff); }
     .detailbar { margin: 10px 4px 6px; }
     .detailbar .hbar { height: 12px; border-radius: 6px; }
     .detailbar .pin { top: -5px; height: 22px; width: 5px; margin-left: -2.5px; }
     .barlabels { display: flex; justify-content: space-between; color: var(--secondary-text-color); font-size: .7rem; margin-top: 8px; }
-    .sym { color: var(--secondary-text-color); font-size: .75rem; margin-left: 6px; font-weight: 400; }
+    .sym { color: var(--primary-color); font-size: .75rem; margin-left: 6px; font-weight: 500; }
     .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
     .unit { color: var(--secondary-text-color); font-weight: 400; font-size: .8rem; }
     .deltacell { text-align: right; }
