@@ -503,7 +503,8 @@ export class ReefZlementsIcpCard extends LitElement {
     .group .count { color: var(--secondary-text-color); font-weight: 400; font-size: .8rem; margin-left: 8px; }
     .row { display: grid; grid-template-columns: 12px minmax(130px, 1.7fr) minmax(70px, 1fr) minmax(70px, auto) 58px; align-items: center; gap: 10px; padding: 8px 2px; cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--divider-color) 50%, transparent); }
     .row:hover { background: color-mix(in srgb, var(--primary-color) 7%, transparent); }
-    .name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; font-weight: 600; }
+    .name { min-width: 0; overflow-wrap: break-word; line-height: 1.25; font-weight: 600; }
+    .sym { white-space: nowrap; }
     .target { display: block; color: var(--secondary-text-color); font-size: .7rem; margin-top: 1px; font-weight: 400; }
     .hbar { position: relative; height: 8px; border-radius: 4px; }
     .pin { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--primary-text-color); box-shadow: 0 0 0 1.5px var(--card-background-color, #fff); }
@@ -576,7 +577,15 @@ export class ReefZlementsIcpCard extends LitElement {
       .row .bar { display: block; }
       .name { white-space: nowrap; }
     }
-    @media (max-width: 480px) { .row { grid-template-columns: 12px 1fr auto 52px; } .row .bar { display: none; } }
+    /* phone / narrow card: name, value and change on one line, the health bar full width underneath */
+    @container (max-width: 560px) {
+      .row { grid-template-columns: 12px minmax(0, 1fr) auto 64px; column-gap: 10px; row-gap: 8px; padding: 10px 2px; }
+      .row .hbar, .row .bar { grid-column: 2 / -1; order: 9; }
+      .val { text-align: right; line-height: 1.15; }
+      .val .unit { display: block; font-size: .72rem; }
+      .row { grid-template-columns: 12px minmax(0, 1fr) auto auto; }
+      .head { flex-wrap: wrap; }
+    }
   `;
 }
 
