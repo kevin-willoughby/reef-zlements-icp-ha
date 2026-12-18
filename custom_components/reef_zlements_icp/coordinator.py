@@ -41,7 +41,7 @@ class IcpCoordinator(DataUpdateCoordinator[dict[str, list[TestResult]]]):
         )
         self.entry = entry
         self.client = client
-        self._store: Store = Store(hass, 1, f"{DOMAIN}_{entry.entry_id}")
+        self._store: Store = Store(hass, 1, f"{DOMAIN}_{entry.entry_id}_v2")  # v2: results include the health gradient
         self._cache: dict[str, TestResult] = {}
         self._loaded = False
         self._pending: list[TestRef] = []

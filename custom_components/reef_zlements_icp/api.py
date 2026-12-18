@@ -42,6 +42,7 @@ class Element:
     set_point: str
     desired: str
     health_pct: float | None
+    health_gradient: str | None = None  # the site's own green/amber/red bar (CSS gradient stops)
 
     def as_dict(self) -> dict[str, Any]:
         return self.__dict__.copy()
@@ -109,6 +110,17 @@ def parse_value(raw: str) -> tuple[float | None, bool, str | None]:
     return float(m.group(2).replace(",", "")), False, unit
 
 
+def parse_range(text: str) -> tuple[float | None, float | None]:
+    """'6.2 - 8.5 dKH' -> (6.2, 8.5); single number -> (n, n); otherwise (None, None)."""
+    nums = re.findall(r"-?\d[\d,]*\.?\d*", text or "")
+    if len(nums) >= 2:
+        return float(nums[0].replace(",", "")), float(nums[1].replace(",", ""))
+    if len(nums) == 1:
+        v = float(nums[0].replace(",", ""))
+        return v, v
+    return None, None
+
+
 def _unit_from_text(*texts: str) -> str | None:
     for t in texts:
         m = re.search(r"[\d.]\s*([A-Za-zµ/%][^\s\d]*)\s*$", t)
@@ -153,6 +165,7 @@ def parse_result(page: str, barcode: str = "", tank: str = "") -> TestResult:
         if unit is None:
             unit = _unit_from_text(set_point, desired)
         cmp = re.search(r'data-value="([^"]+)"', tr)
+        grad = re.search(r'class="zeegraph" style="background-image:\s*linear-gradient\(([^)]*)\)', tr)
         ptr = re.search(r'class="pointer[^"]*"[^>]*margin-left:\s*(-?[\d.]+)%', tr)
         elements.append(
             Element(
@@ -166,6 +179,7 @@ def parse_result(page: str, barcode: str = "", tank: str = "") -> TestResult:
                 set_point=set_point,
                 desired=desired,
                 health_pct=float(ptr.group(1)) if ptr else None,
+                health_gradient=grad.group(1).strip() if grad else None,
             )
         )
     if not elements:

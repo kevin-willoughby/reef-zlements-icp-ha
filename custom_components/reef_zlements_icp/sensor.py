@@ -11,7 +11,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .api import Element, TestResult
+from .api import Element, TestResult, parse_range
 from .const import DISABLED_BY_DEFAULT_GROUPS, DOMAIN
 from .coordinator import IcpCoordinator, sensor_unique_id
 
@@ -86,15 +86,31 @@ class ElementSensor(_Base):
         e, latest = self._element(), self._latest()
         if not e or not latest:
             return {}
+        sp_min, sp_max = parse_range(e.set_point)
+        desired, _ = parse_range(e.desired)
+        prev_value = prev_date = None
+        results = (self.coordinator.data or {}).get(self._tank, [])
+        if len(results) > 1:
+            prev = results[-2]
+            pe = next((x for x in prev.elements if x.key == self._key), None)
+            if pe is not None:
+                prev_value, prev_date = pe.value, prev.measured.isoformat()
         return {
+            "tank": self._tank,
             "group": e.group,
             "symbol": e.symbol,
             "set_point": e.set_point,
+            "set_point_min": sp_min,
+            "set_point_max": sp_max,
             "desired_level": e.desired,
+            "desired_value": desired,
             "health_position_pct": e.health_pct,
+            "health_gradient": e.health_gradient,
             "below_detection_limit": e.below_lod,
             "test_date": latest.measured.isoformat(),
             "barcode": latest.barcode,
+            "previous_value": prev_value,
+            "previous_test_date": prev_date,
         }
 
 
