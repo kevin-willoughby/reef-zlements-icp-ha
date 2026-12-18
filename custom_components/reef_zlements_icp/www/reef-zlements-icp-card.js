@@ -16,11 +16,11 @@ var jt=Object.defineProperty;var Bt=Object.getOwnPropertyDescriptor;var b=(n,e,t
       </div>
       ${s.length>1?m`<div class="tabs">${s.map(a=>m`<button class=${a===r?"on":""}
             @click=${()=>this._tank=a}>${a}</button>`)}</div>`:p}
-      ${g.map(a=>{let h=d.get(a).sort(($,E)=>$.name.localeCompare(E.name)),f=this._collapsed.has(a)&&!this._onlyOut;return m`
+      <div class="cols">${g.map(a=>{let h=d.get(a).sort(($,E)=>$.name.localeCompare(E.name)),f=this._collapsed.has(a)&&!this._onlyOut;return m`
           <div class="group" @click=${()=>this._toggle(a)}>
             <span class="chev">${f?"\u25B8":"\u25BE"}</span>${a}<span class="count">${h.length}</span>
           </div>
-          ${f?p:h.map($=>this._row($))}`})}
+          ${f?p:h.map($=>this._row($))}`})}</div>
     `}_toggle(t){let s=new Set(this._collapsed);s.has(t)?s.delete(t):s.add(t),this._collapsed=s}_delta(t){if(t.value===null||t.prevValue===null)return p;let s=t.value-t.prevValue;return Math.abs(s)<1e-9?m`<span class="delta">=</span>`:m`<span class="delta">${s>0?"\u25B2":"\u25BC"} ${x(Math.abs(s),3)}</span>`}_bar(t){if(t.gradient&&t.healthPct!==null){let l=Math.max(0,Math.min(100,t.healthPct));return m`<div class="hbar" style="background-image:linear-gradient(${t.gradient})">
         <div class="pin" style="left:${l}%"></div></div>`}if(t.min===null||t.max===null||t.value===null)return p;let s=t.max-t.min||Math.abs(t.max)||1,r=t.min-s*.6,i=t.max+s*.6,o=l=>Math.max(0,Math.min(100,(l-r)/(i-r)*100));return m`<div class="bar"><div class="band" style="left:${o(t.min)}%;width:${o(t.max)-o(t.min)}%"></div>
       <div class="mark ${F(t)}" style="left:${o(t.value)}%"></div></div>`}_row(t){let s=F(t);return m`
@@ -32,7 +32,7 @@ var jt=Object.defineProperty;var Bt=Object.getOwnPropertyDescriptor;var b=(n,e,t
         <span class="val">${t.lod?"< LOD":x(t.value)}<span class="unit"> ${t.lod?"":t.unit}</span></span>
         <span class="deltacell">${this._delta(t)}</span>
       </div>`}_inRange(t){if(this._range==="all"||!t.length)return t;let s=t[t.length-1].t,r=this._range==="6m"?183:365;return t.filter(i=>i.t>=s-r*864e5)}_detail(t){let s=F(t),r=this._series?this._inRange(this._series):[],i=t.value!==null&&t.prevValue!==null?t.value-t.prevValue:null;return m`
-      <div class="dhead">
+      <div class="detail"><div class="dhead">
         <button class="back" @click=${()=>this._back()} title="Back">‹</button>
         <div>
           <div class="title">${t.name} <span class="sym">${t.symbol}</span></div>
@@ -57,6 +57,7 @@ var jt=Object.defineProperty;var Bt=Object.getOwnPropertyDescriptor;var b=(n,e,t
       </div>
       ${this._seriesError?m`<div class="empty">Couldn't load history: ${this._seriesError}</div>`:this._series===null?m`<div class="empty">Loading history…</div>`:r.length<2?m`<div class="empty">Not enough history yet (${r.length} test${r.length===1?"":"s"}).
                 The integration is still backfilling, or statistics aren't imported.</div>`:m`${this._chart(t,r)}${this._table(t,r)}`}
+      </div>
     `}_chart(t,s){let g=s.map(u=>u.v),a=Math.min(...g),h=Math.max(...g),f=h-a||Math.abs(h)||1;t.min!==null&&t.max!==null&&(t.max-t.min<=f*6?(a=Math.min(a,t.min),h=Math.max(h,t.max)):(a=Math.min(a,t.min),h=Math.max(h,Math.min(t.max,h+f*2))));let $=(h-a||1)*.1;a-=$,h+=$,g.every(u=>u>=0)&&a<0&&(a=0);let E=s[0].t,ft=s[s.length-1].t||E+1,R=u=>52+(u-E)/(ft-E||1)*574,A=u=>12+(1-(u-a)/(h-a))*228,Dt=Array.from({length:5},(u,y)=>a+(h-a)*y/4),vt=Array.from({length:5},(u,y)=>E+(ft-E)*y/4),Lt=s.map((u,y)=>`${y?"L":"M"}${R(u.t).toFixed(1)},${A(u.v).toFixed(1)}`).join(" "),G=this._hover!==null?s[this._hover]:s[s.length-1],zt=et(G.v,t.min,t.max,t.lod&&G.v===0),st=u=>Math.max(12,Math.min(240,A(u)));return m`
       <div class="hover"><span class="dot ${zt}"></span><b>${x(G.v)} ${t.unit}</b>
         <span class="sub"> · ${H(G.t)}</span></div>
@@ -84,6 +85,10 @@ var jt=Object.defineProperty;var Bt=Object.getOwnPropertyDescriptor;var b=(n,e,t
       </div>`}};v.styles=nt`
     :host { display: block; }
     ha-card { padding: 12px 16px 16px; --ok: var(--success-color, #43a047); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --low: #5c9ce6; }
+    .cols { column-width: 440px; column-gap: 36px; }
+    .group { break-after: avoid; break-inside: avoid; }
+    .row { break-inside: avoid; }
+    .detail { max-width: 980px; }
     .empty { padding: 24px 8px; color: var(--secondary-text-color); text-align: center; }
     .head, .dhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
     .dhead { justify-content: flex-start; }
@@ -100,10 +105,10 @@ var jt=Object.defineProperty;var Bt=Object.getOwnPropertyDescriptor;var b=(n,e,t
     .group { margin-top: 10px; padding: 6px 0; font-weight: 500; border-bottom: 1px solid var(--divider-color); cursor: pointer; user-select: none; }
     .group .chev { display: inline-block; width: 1.1em; color: var(--secondary-text-color); }
     .group .count { color: var(--secondary-text-color); font-weight: 400; font-size: .8rem; margin-left: 8px; }
-    .row { display: grid; grid-template-columns: 12px minmax(100px, 1.3fr) minmax(90px, 1.2fr) minmax(70px, auto) 62px; align-items: center; gap: 10px; padding: 8px 2px; cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--divider-color) 50%, transparent); }
+    .row { display: grid; grid-template-columns: 12px minmax(130px, 1.7fr) minmax(70px, 1fr) minmax(70px, auto) 58px; align-items: center; gap: 10px; padding: 8px 2px; cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--divider-color) 50%, transparent); }
     .row:hover { background: color-mix(in srgb, var(--primary-color) 7%, transparent); }
-    .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .target { display: block; color: var(--secondary-text-color); font-size: .7rem; margin-left: 0; overflow: hidden; text-overflow: ellipsis; }
+    .name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+    .target { display: block; color: var(--secondary-text-color); font-size: .7rem; margin-top: 1px; }
     .hbar { position: relative; height: 8px; border-radius: 4px; }
     .pin { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--primary-text-color); box-shadow: 0 0 0 1.5px var(--card-background-color, #fff); }
     .detailbar { margin: 10px 4px 6px; }

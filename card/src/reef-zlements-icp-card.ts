@@ -272,7 +272,7 @@ export class ReefZlementsIcpCard extends LitElement {
         ? html`<div class="tabs">${tanks.map((t) => html`<button class=${t === tank ? "on" : ""}
             @click=${() => (this._tank = t)}>${t}</button>`)}</div>`
         : nothing}
-      ${ordered.map((g) => {
+      <div class="cols">${ordered.map((g) => {
         const rows = groups.get(g)!.sort((a, b) => a.name.localeCompare(b.name));
         const collapsed = this._collapsed.has(g) && !this._onlyOut;
         return html`
@@ -280,7 +280,7 @@ export class ReefZlementsIcpCard extends LitElement {
             <span class="chev">${collapsed ? "▸" : "▾"}</span>${g}<span class="count">${rows.length}</span>
           </div>
           ${collapsed ? nothing : rows.map((e) => this._row(e))}`;
-      })}
+      })}</div>
     `;
   }
 
@@ -337,7 +337,7 @@ export class ReefZlementsIcpCard extends LitElement {
     const pts = this._series ? this._inRange(this._series) : [];
     const prevDelta = e.value !== null && e.prevValue !== null ? e.value - e.prevValue : null;
     return html`
-      <div class="dhead">
+      <div class="detail"><div class="dhead">
         <button class="back" @click=${() => this._back()} title="Back">‹</button>
         <div>
           <div class="title">${e.name} <span class="sym">${e.symbol}</span></div>
@@ -369,6 +369,7 @@ export class ReefZlementsIcpCard extends LitElement {
             ? html`<div class="empty">Not enough history yet (${pts.length} test${pts.length === 1 ? "" : "s"}).
                 The integration is still backfilling, or statistics aren't imported.</div>`
             : html`${this._chart(e, pts)}${this._table(e, pts)}`}
+      </div>
     `;
   }
 
@@ -448,6 +449,10 @@ export class ReefZlementsIcpCard extends LitElement {
   static styles = css`
     :host { display: block; }
     ha-card { padding: 12px 16px 16px; --ok: var(--success-color, #43a047); --warn: var(--warning-color, #ffa600); --bad: var(--error-color, #db4437); --low: #5c9ce6; }
+    .cols { column-width: 440px; column-gap: 36px; }
+    .group { break-after: avoid; break-inside: avoid; }
+    .row { break-inside: avoid; }
+    .detail { max-width: 980px; }
     .empty { padding: 24px 8px; color: var(--secondary-text-color); text-align: center; }
     .head, .dhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
     .dhead { justify-content: flex-start; }
@@ -464,10 +469,10 @@ export class ReefZlementsIcpCard extends LitElement {
     .group { margin-top: 10px; padding: 6px 0; font-weight: 500; border-bottom: 1px solid var(--divider-color); cursor: pointer; user-select: none; }
     .group .chev { display: inline-block; width: 1.1em; color: var(--secondary-text-color); }
     .group .count { color: var(--secondary-text-color); font-weight: 400; font-size: .8rem; margin-left: 8px; }
-    .row { display: grid; grid-template-columns: 12px minmax(100px, 1.3fr) minmax(90px, 1.2fr) minmax(70px, auto) 62px; align-items: center; gap: 10px; padding: 8px 2px; cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--divider-color) 50%, transparent); }
+    .row { display: grid; grid-template-columns: 12px minmax(130px, 1.7fr) minmax(70px, 1fr) minmax(70px, auto) 58px; align-items: center; gap: 10px; padding: 8px 2px; cursor: pointer; border-bottom: 1px solid color-mix(in srgb, var(--divider-color) 50%, transparent); }
     .row:hover { background: color-mix(in srgb, var(--primary-color) 7%, transparent); }
-    .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .target { display: block; color: var(--secondary-text-color); font-size: .7rem; margin-left: 0; overflow: hidden; text-overflow: ellipsis; }
+    .name { min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+    .target { display: block; color: var(--secondary-text-color); font-size: .7rem; margin-top: 1px; }
     .hbar { position: relative; height: 8px; border-radius: 4px; }
     .pin { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--primary-text-color); box-shadow: 0 0 0 1.5px var(--card-background-color, #fff); }
     .detailbar { margin: 10px 4px 6px; }
