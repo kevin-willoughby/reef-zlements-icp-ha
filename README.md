@@ -46,4 +46,6 @@ The first run loads your newest test straight away and backfills older tests in 
 ## Notes
 - Your password is stored in Home Assistant's config entry storage, like other cloud integrations.
 - Requires Home Assistant 2024.12 or newer.
+- **Multiple tanks:** each tank gets its own device, sensors and history, and the card shows a tab per tank. This is written to
+  match how the site lists tanks but has only been tested with a single tank - please open an issue if a second tank doesn't show up.
 - Card source is in `card/` (`npm install && npm run build` rebuilds the bundle into the integration).
