@@ -339,8 +339,8 @@ export class ReefZlementsIcpCard extends LitElement {
         <span class="targetcol">${e.setPoint}</span>
         ${this._bar(e)}
         <span class="val">${e.lod ? "< LOD" : fmt(e.value)}<span class="unit"> ${e.lod ? "" : e.unit}</span></span>
-        <span class="prevcol" title=${e.prevDate ? "Previous test " + fmtDate(e.prevDate) : ""}>${e.prevValue === null ? "" :
-          e.lod && e.prevValue === 0 ? "< LOD" : fmt(e.prevValue) + " " + e.unit}</span>
+        <span class="prevcol ${e.prevValue === null ? "none" : ""}" title=${e.prevDate ? "Previous test " + fmtDate(e.prevDate) : ""}>${e.prevValue === null ? "" :
+          e.lod && e.prevValue === 0 ? "< LOD" : fmt(e.prevValue) + " " + e.unit}<span class="pd">${e.prevDate ? " · " + fmtDate(e.prevDate, { day: "numeric", month: "short" }) : ""}</span></span>
         <span class="deltacell">${this._delta(e)}</span>
       </div>`;
   }
@@ -549,6 +549,7 @@ export class ReefZlementsIcpCard extends LitElement {
     .tval { font-variant-numeric: tabular-nums; font-weight: 500; text-align: right; }
     .more { margin-top: 8px; }
     .targetcol, .prevcol, .colhead { display: none; }
+    .pd { display: none; }
     .colhead { color: var(--secondary-text-color); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; cursor: default; border-bottom: 1px solid var(--divider-color); }
     .colhead:hover { background: none; }
     .colhead .targetcol, .colhead .prevcol { font-size: .75rem; }
@@ -582,6 +583,10 @@ export class ReefZlementsIcpCard extends LitElement {
       .row { grid-template-columns: 12px minmax(0, 1fr) auto 64px; column-gap: 10px; row-gap: 8px; padding: 10px 2px; }
       .row .hbar, .row .bar { grid-column: 2 / -1; order: 9; }
       .val { text-align: right; line-height: 1.15; }
+      .prevcol { display: block; grid-column: 2 / -1; order: 8; text-align: left; font-size: .75rem; margin-top: -2px; }
+      .prevcol::before { content: "Previous "; }
+      .prevcol .pd { display: inline; }
+      .prevcol.none { display: none; }
       .val .unit { display: block; font-size: .72rem; }
       .row { grid-template-columns: 12px minmax(0, 1fr) auto auto; }
       .head { flex-wrap: wrap; }
