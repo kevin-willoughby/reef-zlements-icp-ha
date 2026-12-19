@@ -8,6 +8,9 @@ from datetime import datetime, timedelta
 
 import aiohttp
 
+from homeassistant.components.recorder import get_instance
+from homeassistant.components.recorder.models import StatisticData, StatisticMetaData
+from homeassistant.components.recorder.statistics import async_add_external_statistics
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
@@ -24,6 +27,11 @@ from .api import (
     TestResult,
 )
 from .const import BACKFILL_DELAY, DOMAIN
+
+try:  # newer HA versions want mean_type / unit_class
+    from homeassistant.components.recorder.models import StatisticMeanType
+except ImportError:  # pragma: no cover
+    StatisticMeanType = None
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -170,14 +178,6 @@ class IcpCoordinator(DataUpdateCoordinator[dict[str, list[TestResult]]]):
 
     # ---- history -> external statistics (one row per real test; the recorder never adds to these)
     async def async_import_statistics(self) -> None:
-        try:
-            from homeassistant.components.recorder import get_instance
-            from homeassistant.components.recorder.models import StatisticData, StatisticMetaData
-            from homeassistant.components.recorder.statistics import async_add_external_statistics
-        except ImportError:  # pragma: no cover
-            _LOGGER.warning("Recorder statistics API unavailable; skipping history import")
-            return
-
         if self._stats_version < STATS_VERSION:
             # One-time clean-up: older versions kept history in the sensors' own statistics, which the recorder
             # also fills every day with the current value (duplicate rows). Drop those, history is rebuilt below.
@@ -211,11 +211,7 @@ class IcpCoordinator(DataUpdateCoordinator[dict[str, list[TestResult]]]):
                     "statistic_id": history_statistic_id(self.entry.entry_id, tank, key),
                     "unit_of_measurement": points[-1][1].unit,
                 }
-                try:  # newer HA versions want mean_type / unit_class
-                    from homeassistant.components.recorder.models import StatisticMeanType
-
+                if StatisticMeanType is not None:
                     meta["mean_type"] = StatisticMeanType.ARITHMETIC
                     meta["unit_class"] = None
-                except ImportError:
-                    pass
                 async_add_external_statistics(self.hass, StatisticMetaData(**meta), stats)

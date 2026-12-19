@@ -10,11 +10,17 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.selector import (
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .api import ReefZlementsAuthError, ReefZlementsClient, ReefZlementsError
 from .const import DOMAIN
 
-SCHEMA = vol.Schema({vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): str})
+PASSWORD = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+SCHEMA = vol.Schema({vol.Required(CONF_USERNAME): str, vol.Required(CONF_PASSWORD): PASSWORD})
 
 
 class ReefZlementsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -60,6 +66,6 @@ class ReefZlementsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 )
         return self.async_show_form(
             step_id="reauth_confirm",
-            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): PASSWORD}),
             errors=errors,
         )

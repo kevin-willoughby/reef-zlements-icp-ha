@@ -18,18 +18,20 @@ and your **full test history** so you can see trends back to your first test. In
 - An account on icp.reef-zlements.com with at least one completed (analysed) test
 
 ## Install
-This integration is installed from its GitHub repository (it is not in the default catalogue).
-
 **Home Assistant 2026.11 or newer - Marketplace** (the Marketplace replaced HACS in 2026.11)
-1. **Settings > Marketplace**, then **Add from link** (top right).
-2. Enter `https://github.com/kevin-willoughby/reef-zlements-icp-ha` (or `kevin-willoughby/reef-zlements-icp-ha`) and choose **Add**.
-   Adding a custom repository asks you to connect the Marketplace to your GitHub account the first time.
-3. Open **Reef Zlements ICP** and choose **Install**. Restart Home Assistant if it asks (a repair prompt can do it for you).
-4. Continue at *Set up* below.
+1. **Settings > Marketplace**, search for **Reef Zlements ICP**, open it and choose **Install**.
+2. Restart Home Assistant if it asks (a repair prompt can do it for you).
+3. Continue at *Set up* below.
 
 **Older Home Assistant - HACS**
-1. HACS > three-dot menu > **Custom repositories**; add the URL above with category **Integration**.
-2. Download **Reef Zlements ICP**, then restart Home Assistant.
+1. Open HACS, search for **Reef Zlements ICP** and download it.
+2. Restart Home Assistant.
+
+**Not listed yet, or you want to install it from the repository directly**
+- Marketplace: **Settings > Marketplace > Add from link** (top right), enter
+  `https://github.com/kevin-willoughby/reef-zlements-icp-ha` and choose **Add**. The first time, it asks you to
+  connect the Marketplace to your GitHub account.
+- HACS: three-dot menu > **Custom repositories**, add the URL above with category **Integration**.
 
 **Set up**
 - **Settings > Devices & services > Add integration > Reef Zlements ICP**, and enter the email and password you use on
