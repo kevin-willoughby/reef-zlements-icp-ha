@@ -1,7 +1,6 @@
 {
   "domain": "reef_zlements_icp",
   "name": "Reef Zlements ICP",
-  "version": "1.1.0",
   "codeowners": [
     "@kevin-willoughby"
   ],
@@ -15,5 +14,6 @@
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/kevin-willoughby/reef-zlements-icp-ha/issues",
-  "requirements": []
+  "requirements": [],
+  "version": "1.1.0"
 }
