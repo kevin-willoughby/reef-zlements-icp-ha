@@ -12,9 +12,12 @@ statistics** so you can chart trends back to your first test.
 - Attributes: set point, desired level, health position, test date, barcode, `below_detection_limit`
 - `< LOD` (below detection limit) results report `0` with `below_detection_limit: true`
 - "Last test" date sensor, including how many tests are loaded / still backfilling
-- Full history imported into each sensor's long-term statistics (use the statistics graph card)
+- Full history imported as long-term statistics (one row per real test; use the card or a statistics graph card with the
+  `history_statistic_id` attribute)
 - Pollutant sensors are disabled by default (enable them in the entity list if wanted)
-- Polls every 6 hours; each finished test is fetched once and cached
+- **No automatic polling.** A test is run about once a month, so the site is only contacted on first setup and when you
+  press **Refresh** (a button on the card, also available as `button.reef_zlements_icp_refresh_results` for automations,
+  e.g. a weekly check). Each finished test is fetched once and cached forever.
 
 ## Dashboard card (included)
 The integration ships its own card and loads it automatically, so there is nothing extra to install:

@@ -18,6 +18,7 @@ interface HassState {
 interface Hass {
   states: Record<string, HassState | undefined>;
   callWS: <T = any>(msg: Record<string, unknown>) => Promise<T>;
+  callService: (domain: string, service: string, data?: Record<string, unknown>) => Promise<unknown>;
 }
 interface CardConfig {
   type: string;
@@ -45,6 +46,8 @@ interface Elem {
   testDate: string;
   barcode: string;
   gradient: string | null; // the site's own green/amber/red bar
+  histId: string; // external statistic holding this element's test history
+  lastChecked: string | null;
   healthPct: number | null; // pointer position on that bar (0-100)
 }
 
@@ -127,6 +130,8 @@ export class ReefZlementsIcpCard extends LitElement {
   @state() private _seriesError = "";
   @state() private _hover: number | null = null;
   @state() private _showAll = false;
+  @state() private _refreshing = false;
+  @state() private _refreshError = "";
   @state() private _hostW = 800;
   private _seriesFor?: string;
   private _ro?: ResizeObserver;
@@ -185,6 +190,8 @@ export class ReefZlementsIcpCard extends LitElement {
         testDate: String(a.test_date ?? ""),
         barcode: String(a.barcode ?? ""),
         gradient: safeGradient(a.health_gradient),
+        histId: String(a.history_statistic_id ?? id),
+        lastChecked: a.last_checked ?? null,
         healthPct: num(a.health_position_pct),
       });
     }
@@ -219,11 +226,40 @@ export class ReefZlementsIcpCard extends LitElement {
     }
   }
 
+  private _refreshEntity(): string | undefined {
+    return Object.values(this.hass?.states ?? {}).find(
+      (st) => st && st.entity_id.startsWith("button.") && st.attributes.icp_refresh,
+    )?.entity_id;
+  }
+
+  private async _refresh(): Promise<void> {
+    const id = this._refreshEntity();
+    if (!id || !this.hass || this._refreshing) return;
+    this._refreshing = true;
+    this._refreshError = "";
+    try {
+      await this.hass.callService("button", "press", { entity_id: id });
+      this._seriesFor = undefined; // reload history next time a detail view opens
+    } catch (err) {
+      this._refreshError = String((err as Error)?.message ?? err);
+    } finally {
+      this._refreshing = false;
+    }
+  }
+
+  private _refreshButton(lastChecked: string | null): TemplateResult | typeof nothing {
+    if (!this._refreshEntity()) return nothing;
+    return html`<button class="refresh" ?disabled=${this._refreshing} @click=${() => this._refresh()}
+      title="Check the Reef Zlements site for new results">${this._refreshing ? "Checking…" : "↻ Refresh"}</button>
+      ${lastChecked ? html`<span class="sub checked">checked ${fmtDate(lastChecked, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>` : nothing}
+      ${this._refreshError ? html`<span class="sub err">${this._refreshError}</span>` : nothing}`;
+  }
+
   private _open(e: Elem): void {
     this._selected = e.id;
     this._hover = null;
     this._showAll = false;
-    this._loadSeries(e.id);
+    this._loadSeries(e.histId);
   }
 
   private _back(): void {
@@ -278,6 +314,7 @@ export class ReefZlementsIcpCard extends LitElement {
           <div class="sub">${testDate ? "Tested " + fmtDate(testDate) : ""}</div>
         </div>
         <div class="chips">
+          ${this._refreshButton(elems[0]?.lastChecked ?? null)}
           <span class="chip ok">${inRange} in range</span>
           <button class="chip ${outside ? "warn" : "ok"} ${this._onlyOut ? "on" : ""}"
             @click=${() => (this._onlyOut = !this._onlyOut)}
@@ -490,7 +527,11 @@ export class ReefZlementsIcpCard extends LitElement {
     .dhead { justify-content: flex-start; }
     .title { font-size: 1.25rem; font-weight: 500; }
     .sub { color: var(--secondary-text-color); font-size: .85rem; font-weight: 400; }
-    .chips { display: flex; gap: 6px; }
+    .chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .refresh { border: 1px solid var(--primary-color); background: none; color: var(--primary-color); border-radius: 14px; padding: 3px 12px; cursor: pointer; font-family: inherit; font-size: .8rem; }
+    .refresh:disabled { opacity: .6; cursor: default; }
+    .checked { margin-right: 6px; }
+    .err { color: var(--error-color, #db4437); }
     .chip { border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); border-radius: 14px; padding: 3px 10px; font-size: .8rem; font-family: inherit; }
     button.chip { cursor: pointer; }
     .chip.ok { border-color: var(--ok); } .chip.warn { border-color: var(--warn); }

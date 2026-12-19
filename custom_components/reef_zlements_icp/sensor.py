@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -13,7 +13,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .api import Element, TestResult, parse_range
 from .const import DISABLED_BY_DEFAULT_GROUPS, DOMAIN
-from .coordinator import IcpCoordinator, sensor_unique_id
+from .coordinator import IcpCoordinator, history_statistic_id, sensor_unique_id
 
 
 def _device(entry: ConfigEntry, tank: str) -> DeviceInfo:
@@ -62,7 +62,8 @@ class _Base(CoordinatorEntity[IcpCoordinator], SensorEntity):
 
 
 class ElementSensor(_Base):
-    _attr_state_class = SensorStateClass.MEASUREMENT
+    # No state_class on purpose: that would make the recorder add its own statistics row every day with the same
+    # value. The real history is imported as external statistics (see coordinator.async_import_statistics).
 
     def __init__(self, coordinator, entry, tank: str, element: Element) -> None:
         super().__init__(coordinator, entry, tank)
@@ -111,6 +112,8 @@ class ElementSensor(_Base):
             "barcode": latest.barcode,
             "previous_value": prev_value,
             "previous_test_date": prev_date,
+            "history_statistic_id": history_statistic_id(self.coordinator.entry.entry_id, self._tank, self._key),
+            "last_checked": self.coordinator.last_checked.isoformat() if self.coordinator.last_checked else None,
         }
 
 

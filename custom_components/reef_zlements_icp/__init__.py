@@ -17,7 +17,7 @@ from .api import ReefZlementsClient
 from .const import DOMAIN
 from .coordinator import IcpCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BUTTON]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 CARD_URL = f"/{DOMAIN}/reef-zlements-icp-card.js"
