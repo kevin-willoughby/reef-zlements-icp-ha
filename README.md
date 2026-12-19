@@ -14,16 +14,30 @@ and your **full test history** so you can see trends back to your first test. In
 > pages. It is not affiliated with Reef Zlements, and if the site changes its layout it may stop working until updated.
 
 ## Requirements
-- Home Assistant 2024.12 or newer, with [HACS](https://hacs.xyz)
+- Home Assistant 2024.12 or newer, with the Marketplace (2026.11+) or [HACS](https://hacs.xyz) (older versions)
 - An account on icp.reef-zlements.com with at least one completed (analysed) test
 
 ## Install
-1. In HACS open the three-dot menu > **Custom repositories**.
-2. Add `https://github.com/kevin-willoughby/reef-zlements-icp-ha` with category **Integration**.
-3. Find **Reef Zlements ICP** in HACS, **Download** it, then **restart Home Assistant**.
-4. **Settings > Devices & services > Add integration > Reef Zlements ICP**, and enter the email and password you use on
-   icp.reef-zlements.com.
-5. Hard-refresh your browser once (Ctrl/Cmd + Shift + R) so the dashboard card loads.
+This integration is installed from its GitHub repository (it is not in the default catalogue).
+
+**Home Assistant 2026.11 or newer - Marketplace** (the Marketplace replaced HACS in 2026.11)
+1. **Settings > Marketplace**, then **Add from link** (top right).
+2. Enter `https://github.com/kevin-willoughby/reef-zlements-icp-ha` (or `kevin-willoughby/reef-zlements-icp-ha`) and choose **Add**.
+   Adding a custom repository asks you to connect the Marketplace to your GitHub account the first time.
+3. Open **Reef Zlements ICP** and choose **Install**. Restart Home Assistant if it asks (a repair prompt can do it for you).
+4. Continue at *Set up* below.
+
+**Older Home Assistant - HACS**
+1. HACS > three-dot menu > **Custom repositories**; add the URL above with category **Integration**.
+2. Download **Reef Zlements ICP**, then restart Home Assistant.
+
+**Set up**
+- **Settings > Devices & services > Add integration > Reef Zlements ICP**, and enter the email and password you use on
+  icp.reef-zlements.com.
+- Hard-refresh your browser once (Ctrl/Cmd + Shift + R) so the dashboard card loads.
+
+**Updating:** updates appear under Settings > Updates (custom repositories are checked about every 48 hours; you can also open the
+repository's page in the Marketplace/HACS and update from there). Integration updates need a Home Assistant restart.
 
 **First run:** your newest test appears immediately. Older tests are fetched in the background, about 2 seconds each, so
 a 25-test history takes about a minute. The **Last test** sensor shows `history_backfill_remaining` while it runs.
@@ -228,7 +242,7 @@ logger:
 - Because it reads web pages, a site redesign can break it. Issues and pull requests are welcome.
 
 ## Uninstall
-Settings > Devices & services > Reef Zlements ICP > three-dot menu > **Delete**, then remove the integration in HACS and restart.
+Settings > Devices & services > Reef Zlements ICP > three-dot menu > **Delete**, then remove it from the Marketplace/HACS and restart.
 Imported history statistics can be removed in Developer tools > Statistics.
 
 ## Development
