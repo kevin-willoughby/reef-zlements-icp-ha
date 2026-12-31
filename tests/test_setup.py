@@ -58,3 +58,21 @@ async def test_login_does_not_close_the_session(ha, site, caplog, error, expecte
 
     assert result.get("errors", {}).get("base") == expected
     assert CLOSE_WARNING not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "zone",
+    ["UTC", "Asia/Kolkata", "Asia/Kathmandu", "Australia/Adelaide", "Australia/Darwin", "America/St_Johns"],
+)
+async def test_setup_in_any_time_zone(ha, site, zone):
+    """Home Assistant only accepts statistics that start on the hour, also when local noon is not on a UTC hour."""
+    await ha.config.async_set_time_zone(zone)
+    site.append("Reef")
+    entry = _entry(ha)
+    assert await ha.config_entries.async_setup(entry.entry_id)
+    await ha.async_block_till_done(wait_background_tasks=True)
+    await async_wait_recording_done(ha)
+
+    assert entry.state is ConfigEntryState.LOADED
+    stats = await get_instance(ha).async_add_executor_job(list_statistic_ids, ha)
+    assert [s for s in stats if s["source"] == DOMAIN]

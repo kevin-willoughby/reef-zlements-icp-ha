@@ -210,7 +210,9 @@ class IcpCoordinator(DataUpdateCoordinator[dict[str, list[TestResult]]]):
             for key, points in by_key.items():
                 stats = []
                 for measured, e in points:
-                    start = dt_util.as_utc(dt_util.start_of_local_day(measured) + timedelta(hours=12))
+                    noon = dt_util.start_of_local_day(measured) + timedelta(hours=12)
+                    # Statistics must start on a UTC hour, which local noon is not in e.g. India (UTC+5:30).
+                    start = dt_util.as_utc(noon).replace(minute=0, second=0, microsecond=0)
                     stats.append(StatisticData(start=start, mean=e.value, min=e.value, max=e.value))
                 meta = {
                     "has_mean": True,
