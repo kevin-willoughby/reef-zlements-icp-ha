@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import logging
 import re
 from datetime import datetime, timedelta
@@ -17,7 +18,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-from homeassistant.util import dt as dt_util
+from homeassistant.util import dt as dt_util, slugify
 
 from .api import (
     ReefZlementsAuthError,
@@ -42,13 +43,21 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", s.lower()).strip("_")
 
 
+def _tank_slug(tank: str) -> str:
+    """Tank part of a statistic id: never empty, and distinct for tanks named in other scripts."""
+    if tank.isascii() and (slug := _slug(tank)):
+        return slug  # unchanged from earlier versions, so existing history keeps its id
+    # Transliteration can map different names to the same text, so add a hash of the real name.
+    return f"{slugify(tank).strip('_')}_{hashlib.sha1(tank.encode()).hexdigest()[:8]}".strip("_")
+
+
 def sensor_unique_id(entry_id: str, tank: str, key: str) -> str:
     return f"{entry_id}_{tank.lower().replace(' ', '_')}_{key}"
 
 
 def history_statistic_id(entry_id: str, tank: str, key: str) -> str:
     """External statistic id that holds an element's test history (not touched by the recorder's own compilation)."""
-    return f"{DOMAIN}:{entry_id[-8:].lower()}_{_slug(tank)}_{_slug(key)}"
+    return f"{DOMAIN}:{entry_id[-8:].lower()}_{_tank_slug(tank)}_{_slug(key)}"
 
 
 class IcpCoordinator(DataUpdateCoordinator[dict[str, list[TestResult]]]):

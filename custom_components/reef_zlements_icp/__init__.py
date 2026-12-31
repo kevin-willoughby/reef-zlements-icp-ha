@@ -36,7 +36,6 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Own session => own cookie jar (the site uses cookie auth).
     session = async_create_clientsession(hass)
-    entry.async_on_unload(session.close)
     client = ReefZlementsClient(session, entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD])
 
     coordinator = IcpCoordinator(hass, entry, client)

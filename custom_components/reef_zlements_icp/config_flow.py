@@ -35,7 +35,7 @@ class ReefZlementsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         except (ReefZlementsError, aiohttp.ClientError, TimeoutError):
             return "cannot_connect"
         finally:
-            await session.close()
+            session.detach()
         return None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None):
